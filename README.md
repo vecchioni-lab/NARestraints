@@ -100,6 +100,27 @@ still stop generation; the `Other` extension is planned work. The explicit table
 in `restraints/recipe_library.py` is the implementation authority; the bundled
 atom mappings are in `restraints/data/Ligands.xlsx`.
 
+### How Phenix handles a hydrogen-bond distance
+
+NARestraints writes the distance between a hydrogen-bond donor and acceptor
+as a Phenix `bond` with `action=add` under `refinement.geometry_restraints.edits`.
+Phenix uses this edit both to restrain the distance and to decide which atom
+pairs receive short-range nonbonded repulsion. [Phenix custom bond syntax](https://phenix-online.org/documentation/reference/refinement.html).
+
+For example, the A:T recipe gives thymine O4 and adenine N6 a target of
+2.80 Å with a sigma of 0.20 Å. In a fixed-coordinate comparison with Phenix
+2.2.1-6174, adding that edit excluded the direct O4–N6 repulsion and two
+neighbouring repulsions, T O4–A C6 and T C4–A N6. At a short O4–N6 distance
+the restraint itself still pushed the atoms apart. The affected neighbours
+depend on the interpreted model and its other edits.
+
+If a pair refines unusually short, measure each of its donor–acceptor distances
+and inspect the local density alongside Rwork and Rfree. To check what a single
+edit contributes, compare Phenix geometry reports (`.geo`) from the same
+coordinates with and without that edit. Inspect the donor, acceptor and their
+neighbours in both the bond and nonbonded lists. Tightening the sigma changes
+the strength of the distance restraint while leaving its bond edit in place.
+
 ### Explicit sugar attachment in version 1.1.4
 
 For PSU, P2U, B8H and UY1, the base side of the glycosidic bond is C5 and the

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Document how a Phenix base-pair distance edit affects neighbouring steric
+  contacts and how to investigate an unusually short hydrogen bond.
+
 ## 1.1.4 — 2026-11-26
 
 - Correct the sugar attachment in PSU, P2U, B8H and UY1. Their sugar C1′ bonds
