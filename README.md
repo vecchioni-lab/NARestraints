@@ -114,6 +114,12 @@ neighbouring repulsions, T O4–A C6 and T C4–A N6. At a short O4–N6 distanc
 the restraint itself still pushed the atoms apart. The affected neighbours
 depend on the interpreted model and its other edits.
 
+Phenix's native secondary-structure A:T recipe in this build uses a 3.00 Å
+target for N6–O4 and 2.82 Å for N1–N3, with tabulated sigmas of 0.11 and
+0.08 Å before scaling. It labels these as hydrogen bonds and passes them to
+the geometry manager's bond machinery. The effect of switching representations
+on the actual nonbonded list is a [planned comparison](docs/development-handoff.md#open-narestraints-work).
+
 If a pair refines unusually short, measure each of its donor–acceptor distances
 and inspect the local density alongside Rwork and Rfree. To check what a single
 edit contributes, compare Phenix geometry reports (`.geo`) from the same

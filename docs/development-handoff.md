@@ -89,6 +89,23 @@ prepared-bundle diagnostic does not yet satisfy that target.
 
 ## Open NARestraints work
 
+- [ ] **Next comparison, 7 December 2026 — native Phenix base-pair hydrogen bonds.**
+  NARestraints writes explicit `bond` edits. Phenix 2.2.1-6174 builds its
+  secondary-structure hydrogen bonds in `get_bp_hbond_proxies` and sends them
+  through `add_new_hbond_restraints_in_place` to its bond machinery. Start
+  with identical coordinates for a well-formed A:T, a G:C control and the
+  compressed 5LNA A6–F28 site. Compare the current edits with an explicitly
+  selected native base pair. Check the actual atoms and crystal image,
+  restraint origin, ideals, effective sigmas, angular terms, nonbonded
+  exclusions and local forces. Count each intended contact once and record
+  any native distance-cutoff omission. Use a matched-target control to
+  distinguish changes in the contact list from changes in target and weight.
+  Then compare both pair distances, adjoining geometry, local density and
+  Rwork/Rfree under matched refinement. Prefer the native route for supported
+  pairs if these checks qualify it. Keep reviewed explicit recipes available
+  for modified or noncanonical pairs that Phenix cannot represent faithfully.
+  [How Phenix handles the current edit](../README.md#how-phenix-handles-a-hydrogen-bond-distance).
+
 - [x] **Legacy workbook mappings:** reviewed DF's canonical O2 mapping (`S2` in the
   legacy workbook versus reviewed A1AAZ/DF atom `S1`) and trimmed canonical C5 spaces,
   including S6G. The correction is included in the v1.1.4 workbook.
