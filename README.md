@@ -129,8 +129,11 @@ has a target of 3.00 Å with a width of 0.11 Å in Phenix 2.2.1-6174. Modified
 and noncanonical pairs with reviewed workbook recipes keep their explicit edits.
 If even one canonical contact reaches the native distance cutoff, the entire
 pair uses its explicit recipe. The output identifies the reason and records the
-checksum of the coordinate PDB used to make the decision. Regenerate the file
-when the input coordinates or identities change.
+checksum of the coordinate PDB used to make the decision. To continue a saved
+refinement with the same pair choices, reuse that file and check the distances
+and adjoining angles in the new Phenix `.geo` report. For a new starting model
+or a fresh choice of pairs on refined coordinates, generate a separate file
+and keep it with the model that produced it.
 
 The opt-out `--pair-mode edits` applies the explicit pair recipes, including
 the 2.80 ± 0.20 Å A:T target. Both representations use Phenix’s bond machinery
