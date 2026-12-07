@@ -86,6 +86,17 @@ The generator asks for zero relative and stacking target angles. In a separate
 11° for stacks but built zero-angle restraints for both in this version. Read
 back the active terms before using these parameters to model a bend.
 
+We also displaced each participating Cartesian coordinate by ±0.00001 Å and
+repeated the measurement at half that displacement. On 1BNA, the analytic
+forces for the ten hydrogen-bond angles and the two joint planes agreed with
+the slopes of their energies. The relative-plane force disagreed even for
+a single base pair. For two pairs plus 22 stacks, the largest discrepancy at
+the first displacement was 56.46 geometry-target units/Å. Cedar’s previously
+qualified plane-force calculation retained the native energy and reduced
+that discrepancy below 0.00000004. Generating a PHIL file does not activate
+that correction in a standalone Phenix installation.
+[NASolve’s native geometry checks](https://github.com/vecchioni-lab/NASolve/blob/cedar/docs/cif-doctor-human-overview.md).
+
 ## Reproduce the public controls
 
 The live test uses published 1BNA DNA and a six-residue excerpt of 2J02 RNA.
