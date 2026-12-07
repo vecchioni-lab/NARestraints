@@ -42,6 +42,10 @@ _PLANE_ATOMS_BY_BASE_CLASS = {
 }
 
 
+def is_standard_na(residue_name: str) -> bool:
+    return residue_name.strip().upper() in _PHENIX_STANDARD_NA_CODES
+
+
 @dataclass(frozen=True)
 class StackingResidue:
     chain: str
@@ -51,7 +55,7 @@ class StackingResidue:
 
     @property
     def is_standard(self) -> bool:
-        return self.residue_name.strip().upper() in _PHENIX_STANDARD_NA_CODES
+        return is_standard_na(self.residue_name)
 
 
 def _selection_for_base_plane(residue: PairResidue) -> str:
@@ -109,7 +113,7 @@ def _manual_parallelity(first: PairResidue, second: PairResidue) -> str:
 
 
 def generate_chain_stacking_restraints(
-    residues: Sequence[StackingResidue],
+    residues: Sequence[StackingResidue | None],
 ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     """Generate stacking for one chain without losing modified-base stacks.
 
@@ -127,7 +131,9 @@ def generate_chain_stacking_restraints(
     warnings: list[str] = []
 
     for first, second in zip(residues, residues[1:]):
-        if first.chain != second.chain:
+        if first is None or second is None or first.chain != second.chain:
+            continue
+        if {first.residue_name.strip(), second.residue_name.strip()} & {"HOH", "DOD", "WAT"}:
             continue
 
         if first.is_standard and second.is_standard:

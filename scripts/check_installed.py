@@ -53,6 +53,22 @@ def main() -> None:
                        cwd=work, check=True, timeout=60)
         if not (work / "output.phil").stat().st_size:
             raise SystemExit("CLI generated empty restraints")
+        shutil.copyfile(root / "examples/1BNA.pdb", work / "duplex.pdb")
+        (work / "wc.txt").write_text("A 1\nB 24\n\nA 5\nB 20\n")
+        subprocess.run([str(scripts / "narestraints"), "duplex.pdb", "wc.txt",
+                        "--no-stacking", "-o", "native.eff"],
+                       cwd=work, check=True, timeout=60)
+        native = (work / "native.eff").read_text()
+        if (native.count("base_pair {") != 2 or native.count("saenger_class = 19") != 1
+                or native.count("saenger_class = 20") != 1 or "    bond {" in native
+                or "stacking_pair {" in native):
+            raise SystemExit("Installed CLI did not generate the two requested native pairs")
+        subprocess.run([str(scripts / "narestraints"), "duplex.pdb", "wc.txt",
+                        "--pair-mode", "edits", "--no-stacking", "-o", "edits.eff"],
+                       cwd=work, check=True, timeout=60)
+        edits = (work / "edits.eff").read_text()
+        if "base_pair {" in edits or edits.count("    bond {") != 5 or edits.count("    angle {") != 8:
+            raise SystemExit("Installed CLI did not generate the explicit pair recipes")
         subprocess.run([str(scripts / "narestraints-guesser"), "input.pdb", "-o", "guessed.txt"],
                        cwd=work, check=True, timeout=120)
         if not (work / "guessed.txt").stat().st_size:
