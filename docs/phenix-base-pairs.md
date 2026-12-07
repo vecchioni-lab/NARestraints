@@ -34,10 +34,20 @@ keeps the whole pair on its explicit recipe and lists the offending contacts.
 That prevents a partially open G:C pair from silently losing one of its three
 contacts. A recognized modified or noncanonical pair also uses its reviewed
 explicit recipe. The original workbook rules still govern missing mappings.
-Phenix constructs the native restraints when it reads the coordinates. The
-SHA-256 comment identifies the PDB that was used for the selection. Regenerate
-the PHIL for a different starting model and inspect the restraints in its
-Phenix geometry report.
+The SHA-256 comment identifies the PDB that NARestraints used to choose the
+pair recipes. To continue the same refinement, supply its saved PHIL. Phenix
+reads the new coordinates and applies its cutoff to each requested native
+contact. In a fixed-coordinate G:C check, the pose with one contact beyond
+the cutoff retained two native distances, four adjoining angles and the pair plane.
+The same PHIL at the closer coordinates gave all three distances and six
+angles. Check the atom identities in the `Bond | Bond-like` and
+`Bond angle | Secondary Structure restraints around h-bond` sections of the
+new Phenix `.geo` report. Explicit pair terms appear under `User supplied`.
+
+Regenerating the PHIL on a returned model reassesses the whole pair. An open
+pair that kept its explicit recipe can qualify for native restraints after
+refinement. Keep that new file and its source PDB together if you branch the
+refinement to test the new choice.
 
 The Python builder uses the same default as the command. To generate all
 reviewed pairs as explicit edits, pass `pair_mode="edits"` in Python or

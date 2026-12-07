@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Clarified how to continue a saved base-pair recipe, check its active
+  hydrogen bonds and angles in Phenix, and branch a new coordinate-based
+  choice after refinement.
+
 ## 1.2.0 — 2026-12-07
 
 - Document how a Phenix base-pair distance edit affects neighbouring steric
