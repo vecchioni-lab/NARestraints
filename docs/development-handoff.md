@@ -1,8 +1,8 @@
 # NARestraints development handoff
 
-The native base-pair route and the pseudouridine pairing correction have been
-tested together in this local integration candidate. Eligible canonical A:U/T
-and G:C pairs use the Phenix secondary-structure definitions on request.
+The native base-pair change builds on the pseudouridine pairing correction.
+Eligible canonical A:U/T and G:C pairs use the Phenix secondary-structure
+definitions on request.
 Modified pairs keep the workbook edge, including O2 opposite adenine N6
 in a canonical pseudouridine pair. See the [native pair guide](phenix-base-pairs.md)
 and the [pseudouridine measurements](release-v1.1.5.md). The earlier handoff

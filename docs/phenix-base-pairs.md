@@ -9,6 +9,13 @@ user-added `bond` edit as `covale`, even when its chemical purpose was to
 hold a base pair together. That distinction matters to a downstream reader.
 [Phenix secondary-structure restraints](https://phenix-online.org/documentation/reference/secondary_structure.html).
 
+Retain the generated PHIL and its source model with the checkpoint. In a
+fixed-coordinate test, reinterpreting either returned mmCIF with secondary
+structure disabled recreated zero of the two inter-base distances or four
+angles. Supplying the declared native pair again restored all six terms
+for both coordinate files. Changing only the two contact-type strings in
+the native mmCIF had no effect on that result.
+
 ## Which pairs reach Phenix
 
 The native mode recognizes standard DNA DA, DT, DG, DC and RNA A, U, G, C.
@@ -106,6 +113,9 @@ that discrepancy below 0.00000004. Generating a PHIL file does not activate
 that correction in a standalone Phenix installation.
 [NASolve’s native geometry checks](https://github.com/vecchioni-lab/NASolve/blob/cedar/docs/cif-doctor-human-overview.md).
 
+To request the native hydrogen bonds and adjoining angles alone, add
+`--no-parallels --no-planes --no-stacking` to the command above.
+
 ## Reproduce the public controls
 
 The live test uses published 1BNA DNA and a ten-residue excerpt of 2J02 RNA.
@@ -131,6 +141,13 @@ Requesting IX on the same coordinates loses the second contact because A N7
 is 6.23 Å from G N1. U1052/G1206 matches native class XXVIII. These two
 classes produced no adjoining hydrogen-bond angles in the measured build.
 NARestraints retains both explicit recipes and their historical Python keys.
+The deposited 6I1V RNA control contains both uridine and pseudouridine.
+Phenix builds the native U O4···A N6 contact (2.90 Å in model 1) and the
+workbook-specified PSU O2···A N6 contact (2.94 Å). PSU O4 is 5.33 Å away.
+Both physical PSU carbonyl oxygens belong to its base plane. This geometry
+check uses a computational box for the cell-free NMR coordinates.
+[Pseudouridine measurements and workbook scope](release-v1.1.5.md).
+
 The tests cover the bundled component definitions in the indicated Phenix
 build. Custom dictionaries, external sigma overrides, symmetry-dependent
 pairing and diffraction-based model quality require their own observations.

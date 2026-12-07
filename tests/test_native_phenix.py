@@ -25,6 +25,8 @@ def interpreted_terms(model, params_file):
     processed = pdb_interpretation.process(
         mon_lib_srv=server.server(), ener_lib=server.ener_lib(), file_name=str(model),
         params=refinement.pdb_interpretation, strict_conflict_handling=True, log=io.StringIO(),
+        # Cell-free NMR excerpts need a computational box for a geometry manager.
+        substitute_non_crystallographic_unit_cell_if_necessary=True,
     )
     geom = processed.geometry_restraints_manager(
         params_edits=refinement.geometry_restraints.edits,
@@ -190,6 +192,32 @@ def test_noncanonical_rna_contact_classes_in_phenix(tmp_path):
         expected_native = expected if ag_class == 8 else expected - {("A:1357:N1", "A:1365:N1")}
         assert edges == expected_native
         assert not obs["angles"] and not obs["explicit_edges"] and not obs["explicit_angles"]
+
+
+def test_native_uridine_and_workbook_pseudouridine_in_one_model(tmp_path):
+    from restraints.base_pairs import read_base_pair_file
+    from restraints.builder import build_phil_from_pdb
+
+    read = native_reader(tmp_path)
+    model = (Path(__file__).parent / "fixtures" / "6i1v-canonical-pairs.pdb").resolve()
+    pairs = tmp_path / "mixed.txt"
+    pairs.write_text("A 5\nB 14\n\nB 16\nA 3\n")
+    request = tmp_path / "mixed.eff"
+    build_phil_from_pdb(model, read_base_pair_file(pairs), request, pair_mode="native",
+                        planes=False, include_stacking=False)
+    obs = read(model, request)
+    assert {tuple(atoms) for atoms, _, _ in obs["hbonds"]} == {
+        ("A:3:N6", "B:16:O4"), ("A:3:N1", "B:16:N3"),
+    }
+    assert {tuple(edge) for edge in obs["explicit_edges"]} == {
+        ("A:5:O2", "B:14:N6"), ("A:5:N3", "B:14:N1"),
+    }
+    assert len(obs["angles"]) == 4 and obs["explicit_angles"] == 2
+    assert len(obs["explicit_planes"]) == len(obs["planes"]) == 1
+    sides = obs["explicit_planes"][0]
+    psu_plane, = (side for side in sides if "A:5:N3" in side)
+    assert {"A:5:O2", "A:5:O4", "A:5:N1"}.issubset(psu_plane)
+    assert "A:5:C1'" not in psu_plane
 
 
 if __name__ == "__main__":
