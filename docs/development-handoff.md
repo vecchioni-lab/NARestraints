@@ -107,6 +107,10 @@ prepared-bundle diagnostic does not yet satisfy that target.
   pyrimidine O4 whereas DC supplies N4. The template fails on DI:DC in
   both residue orders. Qualify a named recipe against independently justified
   donor/acceptor, angle and plane geometry before enabling this family.
+- [x] The A:G contact pattern is Saenger VIII in published 2J02.
+  Existing callers keep the historical key `AG_IX`. Explicit A:G now
+  includes adenine N6 in its plane, and D:T guessing uses the writer’s
+  thymine plane. The evidence and workbook scope are in the methods above.
 
 - [x] **Legacy workbook mappings:** reviewed DF's canonical O2 mapping (`S2` in the
   legacy workbook versus reviewed A1AAZ/DF atom `S1`) and trimmed canonical C5 spaces,

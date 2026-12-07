@@ -11,14 +11,11 @@ from Bio.PDB import PDBParser
 
 from .builder import pair_residue_from_pdb
 from .phenix import (
+    PAIR_PLANE_TEMPLATES,
     AT_ANGLE_RESTRAINTS,
     AT_BONDS,
-    AT_PARALLEL_A,
-    AT_PARALLEL_T,
     GC_ANGLE_RESTRAINTS,
     GC_BONDS,
-    GC_PARALLEL_C,
-    GC_PARALLEL_G,
     DT_ANGLE_RESTRAINTS,
     DT_BONDS,
     PairResidue,
@@ -51,16 +48,16 @@ class Candidate:
 
 def _template(recipe_name: str):
     if recipe_name == "AT":
-        return AT_ANGLE_RESTRAINTS, AT_BONDS, AT_PARALLEL_A, AT_PARALLEL_T
+        return AT_ANGLE_RESTRAINTS, AT_BONDS, *PAIR_PLANE_TEMPLATES["AT"]
     if recipe_name == "D_T":
-        return DT_ANGLE_RESTRAINTS, DT_BONDS, GC_PARALLEL_G, GC_PARALLEL_C
+        return DT_ANGLE_RESTRAINTS, DT_BONDS, *PAIR_PLANE_TEMPLATES["D_T"]
     if recipe_name == "AG_IX":
         from .phenix import AG_IX_ANGLES, AG_IX_BONDS
-        return AG_IX_ANGLES, AG_IX_BONDS, GC_PARALLEL_G, GC_PARALLEL_G
+        return AG_IX_ANGLES, AG_IX_BONDS, *PAIR_PLANE_TEMPLATES["AG_IX"]
     if recipe_name == "GU_XXVIII":
         from .phenix import GU_XXVIII_ANGLES, GU_XXVIII_BONDS
-        return GU_XXVIII_ANGLES, GU_XXVIII_BONDS, GC_PARALLEL_G, AT_PARALLEL_T
-    return GC_ANGLE_RESTRAINTS, GC_BONDS, GC_PARALLEL_G, GC_PARALLEL_C
+        return GU_XXVIII_ANGLES, GU_XXVIII_BONDS, *PAIR_PLANE_TEMPLATES["GU_XXVIII"]
+    return GC_ANGLE_RESTRAINTS, GC_BONDS, *PAIR_PLANE_TEMPLATES["GC"]
 
 
 def _role_residues(first: PairResidue, second: PairResidue, recipe):
@@ -781,7 +778,7 @@ def main() -> None:
     parser.add_argument(
         "--non-canonical",
         action="store_true",
-        help="Explicitly allow non-canonical pair recipes (AG IX and GU XXVIII)",
+        help="Allow A:G (Saenger VIII) and G:U/T (Saenger XXVIII) pair guesses",
     )
 
     args = parser.parse_args()
@@ -816,10 +813,11 @@ def main() -> None:
         print(message)
 
     for candidate in candidates:
+        display_recipe = "AG_VIII" if candidate.recipe == "AG_IX" else candidate.recipe
         print(
             f"  {candidate.first.chain}{candidate.first.resid} "
             f"<-> {candidate.second.chain}{candidate.second.resid} "
-            f"{candidate.recipe:10s} "
+            f"{display_recipe:10s} "
             f"score={candidate.score:5.1f} "
             f"bonds="
             + ",".join(

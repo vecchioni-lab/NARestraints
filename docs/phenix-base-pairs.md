@@ -81,6 +81,15 @@ plane restraints with σ 0.027. Mapped modified neighbours use explicit planes.
 The written chain order is a stacking convention. A designed crossover,
 physical nick or symmetry-mate pair requires the construct’s own declarations.
 
+For explicit A:G pairs the adenine plane now includes its exocyclic N6.
+For D:T the guesser now measures the same thymine plane as the writer,
+including O4 and the methyl carbon when present. Each side of a relative
+plane needs at least three distinct mapped atoms. A review of 618 workbook
+rows with representative partners found 1,407 generatable combinations.
+All retained their distance and angle definitions in this plane correction.
+Four rows have categories without a registered pair recipe. Screening a mapping
+does not establish the chemistry of a particular modified residue in a crystal.
+
 The generator asks for zero relative and stacking target angles. In a separate
 1BNA check, Phenix parsed manually requested nonzero angles of 7° for pairs and
 11° for stacks but built zero-angle restraints for both in this version. Read
@@ -99,7 +108,7 @@ that correction in a standalone Phenix installation.
 
 ## Reproduce the public controls
 
-The live test uses published 1BNA DNA and a six-residue excerpt of 2J02 RNA.
+The live test uses published 1BNA DNA and a ten-residue excerpt of 2J02 RNA.
 It passes the generated PHIL through the Phenix refinement master parameters
 and reads back the actual geometry manager. The two selected DNA pairs have
 five hydrogen bonds, ten adjoining angles and two relative planes. All 22
@@ -117,6 +126,11 @@ PHENIX_PYTHON=/path/to/phenix.python python -m pytest -q tests/test_native_pheni
 
 The RNA control recovers the native G:C and A:U angles and routes a second G:C
 with one 3.498 Å separation to three explicit distances and six explicit angles.
+At A1357/G1365, the two recorded A:G contacts match native Saenger VIII.
+Requesting IX on the same coordinates loses the second contact because A N7
+is 6.23 Å from G N1. U1052/G1206 matches native class XXVIII. These two
+classes produced no adjoining hydrogen-bond angles in the measured build.
+NARestraints retains both explicit recipes and their historical Python keys.
 The tests cover the bundled component definitions in the indicated Phenix
 build. Custom dictionaries, external sigma overrides, symmetry-dependent
 pairing and diffraction-based model quality require their own observations.

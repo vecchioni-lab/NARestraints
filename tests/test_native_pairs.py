@@ -6,6 +6,8 @@ import pytest
 
 from restraints.base_pairs import read_base_pair_file
 from restraints.builder import build_phil_from_pdb
+from restraints.guesser import _template
+from restraints.phenix import AT_PARALLEL_A, AT_PARALLEL_T
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "1BNA.pdb"
@@ -161,3 +163,37 @@ def test_native_keeps_workbook_sulfur_recipe(tmp_path):
     assert "name S1" in explicit
     without_comments = "\n".join(line for line in native.splitlines() if not line.lstrip().startswith("#"))
     assert without_comments == explicit.rstrip("\n")
+
+
+def test_adenine_guanine_uses_adenine_for_both_pair_plane_controls(tmp_path):
+    model = Path(__file__).parent / "data" / "2j02-rna-pairs.pdb"
+    pairs = tmp_path / "ag.txt"
+    pairs.write_text("A 1365\nA 1357\n")
+    output = tmp_path / "ag.eff"
+    build_phil_from_pdb(model, read_base_pair_file(pairs), output,
+                        pair_mode="native", include_stacking=False)
+    text = output.read_text()
+    # This is the A(N1)–G(N1), A(N6)–G(O6) family annotated as VIII in 2J02.
+    # Check the two distinct geometries separately from the distance selections.
+    for kind in ("parallelity", "planarity"):
+        block = text.split(f"    {kind} {{", 1)[1].split("    }", 1)[0]
+        adenine = block.split("chain A and resid 1357 and (", 1)[1].split(")", 1)[0]
+        assert set(adenine.replace("name ", "").split(" or ")) == set(AT_PARALLEL_A)
+    assert "saenger_class" not in text and "    angle {" not in text
+    assert _template("AG_IX")[2] == AT_PARALLEL_A
+
+
+def test_diaminopurine_guesser_uses_the_written_thymine_plane():
+    assert _template("D_T")[3] == AT_PARALLEL_T
+
+
+def test_relative_planes_require_three_distinct_atoms_per_base(tmp_path):
+    lines = [line for line in atoms()
+             if not b20(line) or line[12:16].strip() in {"N3", "O4"}]
+    with pytest.raises(ValueError, match=r"B:20.*three distinct"):
+        make_output(tmp_path, lines=lines, planes=False, include_stacking=False)
+    # A single joint plane can still include both atoms alongside a complete
+    # adenine. The two donor–acceptor distance edits remain meaningful.
+    text = make_output(tmp_path, lines=lines, parallels=False, planes=True, include_stacking=False)
+    assert "    planarity {" in text and "    parallelity {" not in text
+    assert text.count("    bond {") == 2

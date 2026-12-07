@@ -13,6 +13,10 @@
   output contains only edits. The stacking generator skips water,
   recognized protein residues and isolated ions in a nucleotide chain.
   Relative base-plane, joint-plane and stacking controls are independent.
+- Include adenine N6 in explicit A:G pair planes and align D:T guessing
+  with the written thymine plane. Require three distinct mapped atoms per
+  relative plane. The guesser labels the existing A:G contact pattern as
+  Saenger VIII. Python callers keep the historical `AG_IX` key.
 
 ## 1.1.4 — 2026-11-26
 

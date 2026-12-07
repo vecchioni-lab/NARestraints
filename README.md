@@ -89,11 +89,15 @@ the mapped roles within a recipe are ordered.
 | Z:P | `GC` | P / Z |
 | K:X | `GC` | X / K |
 | I:C | historical `AT` assignment | unresolved for DI with DC |
-| A:G | `AG_IX` | A / G |
+| A:G | `AG_IX` (historical key for Saenger VIII) | A / G |
 | G:T | `GU_XXVIII` | G / T |
 
-`AG_IX` and `GU_XXVIII` currently provide distance restraints without angle
-arrays; the guesser requires `--non-canonical` to consider them. Among recognized
+The A:G recipe pairs A N6 with G O6 and A N1 with G N1. Those contacts
+identify Saenger VIII. Class IX uses A N7 in the second contact.
+The Python key `AG_IX` remains available to existing callers.
+Both noncanonical recipes provide distance restraints. Their adjoining angle
+targets remain unassigned. The guesser requires `--non-canonical` to
+consider them. Among recognized
 residue categories, a pair with no registered recipe produces a warning and
 skips pair-specific restraints. Missing mappings or unsupported categories can
 still stop generation; the `Other` extension is planned work. The explicit table

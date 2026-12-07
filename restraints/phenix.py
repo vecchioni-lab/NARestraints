@@ -72,6 +72,17 @@ GC_PARALLEL_G = ("C2", "N2", "C6", "O6", "N1", "C5", "C4", "N3", "N9", "C8", "N7
 GC_PARALLEL_C = ("C2", "O2", "N1", "N3", "C4", "N4", "C5", "C6")
 
 
+# Ordered by the chemical roles of each recipe. The guesser and the PHIL
+# writer must measure the same base planes for a given pair.
+PAIR_PLANE_TEMPLATES = {
+    "AT": (AT_PARALLEL_A, AT_PARALLEL_T),
+    "GC": (GC_PARALLEL_G, GC_PARALLEL_C),
+    "D_T": (GC_PARALLEL_G, AT_PARALLEL_T),
+    "AG_IX": (AT_PARALLEL_A, GC_PARALLEL_G),
+    "GU_XXVIII": (GC_PARALLEL_G, AT_PARALLEL_T),
+}
+
+
 @dataclass(frozen=True)
 class PairResidue:
     chain: str
@@ -118,14 +129,20 @@ def atom_selection(
 
 
 def _selection_for_atoms(
-    residue: PairResidue, canonical_names: Sequence[str], recipe_name: str | None = None
+    residue: PairResidue, canonical_names: Sequence[str], recipe_name: str | None = None,
+    *, relative_plane: bool = False,
 ) -> str:
     names = []
     for canonical in canonical_names:
         try:
-            names.append(atom_name(residue, canonical, recipe_name))
+            name = atom_name(residue, canonical, recipe_name)
         except ValueError:
             continue
+        if name not in names:
+            names.append(name)
+    if relative_plane and len(names) < 3:
+        raise ValueError(f"{residue.chain}:{residue.resid} needs at least three distinct "
+                         f"mapped atoms for a relative base plane (found {names!r}).")
     if not names:
         raise ValueError(
             f"No requested ring atoms are present for "
@@ -281,20 +298,6 @@ def generate_pair_restraints(
                     ),
                 )
             )
-        if parallels:
-            lines.append(
-                _parallelity_block(
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
-                    _selection_for_atoms(left, AT_PARALLEL_A, recipe.name),
-                )
-            )
-        if planes:
-            lines.append(
-                _planarity_block(
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
-                    _selection_for_atoms(left, AT_PARALLEL_A, recipe.name),
-                )
-            )
     elif recipe.name == "D_T":
         refs = {"D": left, "T": right}
         for a1, a2, a3, ideal, sigma in DT_ANGLE_RESTRAINTS:
@@ -324,20 +327,6 @@ def generate_pair_restraints(
                     ),
                 )
             )
-        if parallels:
-            lines.append(
-                _parallelity_block(
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                )
-            )
-        if planes:
-            lines.append(
-                _planarity_block(
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                )
-            )
     elif recipe.name == "AG_IX":
         refs = {"A": left, "G": right}
         for a1, a2, a3, ideal, sigma in AG_IX_ANGLES:
@@ -359,20 +348,6 @@ def generate_pair_restraints(
                         refs[a2[0]], a2[2:],
                         ideal, sigma, recipe.name, False,
                     ),
-                )
-            )
-        if parallels:
-            lines.append(
-                _parallelity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, GC_PARALLEL_G, recipe.name),
-                )
-            )
-        if planes:
-            lines.append(
-                _planarity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, GC_PARALLEL_G, recipe.name),
                 )
             )
 
@@ -397,20 +372,6 @@ def generate_pair_restraints(
                         refs[a2[0]], a2[2:],
                         ideal, sigma, recipe.name, False,
                     ),
-                )
-            )
-        if parallels:
-            lines.append(
-                _parallelity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
-                )
-            )
-        if planes:
-            lines.append(
-                _planarity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, AT_PARALLEL_T, recipe.name),
                 )
             )
 
@@ -443,20 +404,19 @@ def generate_pair_restraints(
                     ),
                 )
             )
+
+    if parallels or planes:
+        left_atoms, right_atoms = PAIR_PLANE_TEMPLATES.get(recipe.name, PAIR_PLANE_TEMPLATES["GC"])
+        first_plane = _selection_for_atoms(left, left_atoms, recipe.name, relative_plane=parallels)
+        second_plane = _selection_for_atoms(right, right_atoms, recipe.name, relative_plane=parallels)
+        # Preserve the historical PHIL order. Phenix plane-force behavior can
+        # depend on which plane is supplied first.
+        if recipe.name in ("AT", "D_T"):
+            first_plane, second_plane = second_plane, first_plane
         if parallels:
-            lines.append(
-                _parallelity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, GC_PARALLEL_C, recipe.name),
-                )
-            )
+            lines.append(_parallelity_block(first_plane, second_plane))
         if planes:
-            lines.append(
-                _planarity_block(
-                    _selection_for_atoms(left, GC_PARALLEL_G, recipe.name),
-                    _selection_for_atoms(right, GC_PARALLEL_C, recipe.name),
-                )
-            )
+            lines.append(_planarity_block(first_plane, second_plane))
 
     return "\n\n".join(lines)
 

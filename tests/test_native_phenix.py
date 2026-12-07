@@ -52,7 +52,12 @@ def interpreted_terms(model, params_file):
         "angles": sorted(([label(i) for i in v.i_seqs], v.angle_ideal,
                           round(v.weight**-0.5, 6)) for v in geom.angle_proxies if v.origin_id == hb),
         "explicit_bonds": sum(v.origin_id == edit for v in bonds),
+        "explicit_edges": sorted(sorted(label(i) for i in v.i_seqs)
+                                 for v in bonds if v.origin_id == edit),
         "explicit_angles": sum(v.origin_id == edit for v in geom.angle_proxies),
+        "explicit_planes": sorted((sorted(label(i) for i in v.i_seqs),
+                                   sorted(label(i) for i in v.j_seqs))
+                                  for v in geom.parallelity_proxies if v.origin_id == edit),
         "planes": sorted((sorted(label(i) for i in v.i_seqs), sorted(label(i) for i in v.j_seqs),
                           round(v.weight**-0.5, 6))
                          for v in geom.parallelity_proxies if v.origin_id == pair_plane),
@@ -145,6 +150,46 @@ def test_rna_mixed_native_and_explicit_in_phenix(tmp_path):
     assert ("A:1507:N6", "A:1528:O4") in native_edges
     assert ("A:124:O6", "A:237:N4") in native_edges
     assert all(":783:" not in atom and ":799:" not in atom for edge in native_edges for atom in edge)
+
+
+def test_noncanonical_rna_contact_classes_in_phenix(tmp_path):
+    from restraints.base_pairs import read_base_pair_file
+    from restraints.builder import build_phil_from_pdb
+    from restraints.phenix import write_phil
+
+    read = native_reader(tmp_path)
+    model = (Path(__file__).parent / "data" / "2j02-rna-pairs.pdb").resolve()
+    pairs = tmp_path / "noncanonical.txt"
+    pairs.write_text("A 1357\nA 1365\n\nA 1052\nA 1206\n")
+    request = tmp_path / "noncanonical.eff"
+    build_phil_from_pdb(model, read_base_pair_file(pairs), request,
+                        pair_mode="native", planes=False, include_stacking=False)
+    obs = read(model, request)
+    expected = {
+        ("A:1357:N6", "A:1365:O6"), ("A:1357:N1", "A:1365:N1"),
+        ("A:1052:N3", "A:1206:O6"), ("A:1052:O2", "A:1206:N1"),
+    }
+    assert {tuple(edge) for edge in obs["explicit_edges"]} == expected
+    assert obs["explicit_angles"] == 0 and not obs["angles"] and not obs["hbonds"]
+    assert len(obs["explicit_planes"]) == 2
+    assert any("A:1357:N6" in side for pair in obs["explicit_planes"] for side in pair)
+
+    def declared_class(res1, res2, saenger):
+        return (f"base_pair {{\nbase1 = chain A and resid {res1}\n"
+                f"base2 = chain A and resid {res2}\nsaenger_class = {saenger}\n"
+                "restrain_hbonds = True\nrestrain_hb_angles = True\n"
+                "restrain_parallelity = False\nrestrain_planarity = False\n}")
+
+    # The historical public recipe key AG_IX uses class VIII contacts.
+    # Phenix class IX uses A N7, 6.23 Å from G N1 in this measured pair.
+    for ag_class in (8, 9):
+        write_phil(request, [], native_pairs=[declared_class(1357, 1365, ag_class),
+                                             declared_class(1052, 1206, 28)])
+        obs = read(model, request)
+        edges = {tuple(atoms) for atoms, _, _ in obs["hbonds"]}
+        expected_native = expected if ag_class == 8 else expected - {("A:1357:N1", "A:1365:N1")}
+        assert edges == expected_native
+        assert not obs["angles"] and not obs["explicit_edges"] and not obs["explicit_angles"]
 
 
 if __name__ == "__main__":
