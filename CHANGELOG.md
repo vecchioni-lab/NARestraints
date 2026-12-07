@@ -4,6 +4,15 @@
 
 - Document how a Phenix base-pair distance edit affects neighbouring steric
   contacts and how to investigate an unusually short hydrogen bond.
+- Add `--pair-mode native` for declared Watson–Crick DNA and RNA pairs.
+  Phenix supplies atom-specific hydrogen bonds, both adjoining angles and
+  an optional pair plane. The coordinate-bound generator keeps reviewed
+  explicit recipes for modified or noncanonical pairs and for whole pairs
+  outside the native contact cutoff. Existing callers default to edits.
+- Fix unintended automatic nucleic-acid restraints when the requested
+  output contains only edits. The stacking generator skips water,
+  recognized protein residues and isolated ions in a nucleotide chain.
+  Relative base-plane, joint-plane and stacking controls are independent.
 
 ## 1.1.4 — 2026-11-26
 

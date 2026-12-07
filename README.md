@@ -88,7 +88,7 @@ the mapped roles within a recipe are ordered.
 | B:S | `GC` | B / S |
 | Z:P | `GC` | P / Z |
 | K:X | `GC` | X / K |
-| I:C | `AT` | I / C |
+| I:C | historical `AT` assignment | unresolved for DI with DC |
 | A:G | `AG_IX` | A / G |
 | G:T | `GU_XXVIII` | G / T |
 
@@ -102,30 +102,29 @@ atom mappings are in `restraints/data/Ligands.xlsx`.
 
 ### How Phenix handles a hydrogen-bond distance
 
-NARestraints writes the distance between a hydrogen-bond donor and acceptor
-as a Phenix `bond` with `action=add` under `refinement.geometry_restraints.edits`.
-Phenix uses this edit both to restrain the distance and to decide which atom
-pairs receive short-range nonbonded repulsion. [Phenix custom bond syntax](https://phenix-online.org/documentation/reference/refinement.html).
+For reviewed Watson–Crick pairs use the development command below. It asks Phenix
+to build native hydrogen bonds and an angle on each side of every contact.
+The input pair file specifies the partners.
 
-For example, the A:T recipe gives thymine O4 and adenine N6 a target of
-2.80 Å with a sigma of 0.20 Å. In a fixed-coordinate comparison with Phenix
-2.2.1-6174, adding that edit excluded the direct O4–N6 repulsion and two
-neighbouring repulsions, T O4–A C6 and T C4–A N6. At a short O4–N6 distance
-the restraint itself still pushed the atoms apart. The affected neighbours
-depend on the interpreted model and its other edits.
+```bash
+narestraints input.pdb pairs.txt --pair-mode native -o pairs.eff
+```
 
-Phenix's native secondary-structure A:T recipe in this build uses a 3.00 Å
-target for N6–O4 and 2.82 Å for N1–N3, with tabulated sigmas of 0.11 and
-0.08 Å before scaling. It labels these as hydrogen bonds and passes them to
-the geometry manager's bond machinery. The effect of switching representations
-on the actual nonbonded list is a [planned comparison](docs/development-handoff.md#open-narestraints-work).
+Eligible A:T, A:U and G:C pairs use Phenix’s atom-specific targets. A:T N6···O4
+has a target of 3.00 Å with a width of 0.11 Å in Phenix 2.2.1-6174. Modified
+and noncanonical pairs with reviewed workbook recipes keep their explicit edits.
+If even one canonical contact reaches the native distance cutoff, the entire
+pair uses its explicit recipe. The output identifies the reason and records the
+checksum of the coordinate PDB used to make the decision. Regenerate the file
+when the input coordinates or identities change.
 
-If a pair refines unusually short, measure each of its donor–acceptor distances
-and inspect the local density alongside Rwork and Rfree. To check what a single
-edit contributes, compare Phenix geometry reports (`.geo`) from the same
-coordinates with and without that edit. Inspect the donor, acceptor and their
-neighbours in both the bond and nonbonded lists. Tightening the sigma changes
-the strength of the distance restraint while leaving its bond edit in place.
+The default `--pair-mode edits` retains the existing pair recipes, including
+the 2.80 ± 0.20 Å A:T target. Both representations use Phenix’s bond machinery
+and exclude some neighbouring steric contacts. With identical numerical
+targets and angles, the native and explicit forms produced identical forces
+and refined coordinates in a matched control. Phenix identifies the native
+contacts as hydrogen bonds in the output coordinate mmCIF.
+[Targets, plane switches, controls and limits](docs/phenix-base-pairs.md).
 
 ### Explicit sugar attachment in version 1.1.4
 

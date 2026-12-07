@@ -1,9 +1,10 @@
 # NARestraints development handoff
 
-Current checkpoint: **2026-11-26** for the
-[v1.1.4 workbook release](release-v1.1.4.md), following v1.1.3
-(`a9264f9eb4ec6071a4b4cd5356bec2b8b58b5691`) and the NASolve native checks. This is the active status/backlog; the full September handoff
-and superseded port README are [archived with checksums](history/README.md).
+Current development checkpoint is the 7 December 2026 native base-pair
+comparison on Hawthorn. The stable release is [v1.1.4](release-v1.1.4.md).
+The [native pair guide](phenix-base-pairs.md) gives the recommended command,
+the atom-specific targets and the measured Phenix behavior. Older port
+and handoff notes are [archived with checksums](history/README.md).
 
 **November workbook correction.** PSU, P2U, B8H and UY1 attach through
 C1′–C5. The current wwPDB and Phenix 2.2.1-6174 component graphs agree
@@ -89,22 +90,23 @@ prepared-bundle diagnostic does not yet satisfy that target.
 
 ## Open NARestraints work
 
-- [ ] **Next comparison, 7 December 2026 — native Phenix base-pair hydrogen bonds.**
-  NARestraints writes explicit `bond` edits. Phenix 2.2.1-6174 builds its
-  secondary-structure hydrogen bonds in `get_bp_hbond_proxies` and sends them
-  through `add_new_hbond_restraints_in_place` to its bond machinery. Start
-  with identical coordinates for a well-formed A:T, a G:C control and the
-  compressed 5LNA A6–F28 site. Compare the current edits with an explicitly
-  selected native base pair. Check the actual atoms and crystal image,
-  restraint origin, ideals, effective sigmas, angular terms, nonbonded
-  exclusions and local forces. Count each intended contact once and record
-  any native distance-cutoff omission. Use a matched-target control to
-  distinguish changes in the contact list from changes in target and weight.
-  Then compare both pair distances, adjoining geometry, local density and
-  Rwork/Rfree under matched refinement. Prefer the native route for supported
-  pairs if these checks qualify it. Keep reviewed explicit recipes available
-  for modified or noncanonical pairs that Phenix cannot represent faithfully.
-  [How Phenix handles the current edit](../README.md#how-phenix-handles-a-hydrogen-bond-distance).
+- [x] **Native hydrogen bonds, adjoining angles and planes.** The opt-in
+  `--pair-mode native` routes eligible canonical DNA/RNA pairs to Phenix,
+  keeps supported modified and open pairs on explicit recipes, and records
+  the coordinate checksum. Published 1BNA and 2J02 controls read back the
+  active terms in Phenix 2.2.1-6174. A matched crystal refinement reproduces
+  the same coordinates with numerical target-matched edits, while the native
+  output correctly identifies the hydrogen bonds. The Python API and existing
+  commands retain their explicit-pair default. See the [methods, options and
+  reproduction command](phenix-base-pairs.md).
+- [ ] **NASolve adoption.** Cedar owns an explicit opt-in in its revisioned
+  PostMR/AutoRefine input and repeat-run checks. Preserve the original
+  checkpoint’s effective restraints, component dictionaries, pair/stack
+  identities and working/free observations when choosing an alternative.
+- [ ] **I:C workbook/recipe mismatch.** The old AT template asks for
+  pyrimidine O4 whereas DC supplies N4. The template fails on DI:DC in
+  both residue orders. Qualify a named recipe against independently justified
+  donor/acceptor, angle and plane geometry before enabling this family.
 
 - [x] **Legacy workbook mappings:** reviewed DF's canonical O2 mapping (`S2` in the
   legacy workbook versus reviewed A1AAZ/DF atom `S1`) and trimmed canonical C5 spaces,

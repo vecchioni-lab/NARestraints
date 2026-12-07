@@ -8,6 +8,9 @@ from typing import Iterable, Sequence
 from .recipe_library import PairRecipe, recipe_for
 
 
+NATIVE_HBOND_CUTOFF = 3.4  # Å, Phenix nucleic-acid secondary structure
+
+
 AT_ANGLE_RESTRAINTS = (
     # atom 1, atom 2, atom 3, ideal, sigma
     ("A.C2", "A.N1", "T.N3", 116.2, 3.46),
@@ -485,6 +488,9 @@ def write_phil(
     filename: str | Path,
     pair_blocks: Sequence[str],
     stacking_block: str = "",
+    *,
+    native_pairs: Sequence[str] = (),
+    source_pdb_sha256: str | None = None,
 ) -> None:
     """Write Phenix PHIL with custom geometry edits at the correct scope.
 
@@ -501,6 +507,13 @@ def write_phil(
         "      nucleic_acid {",
     ]
 
+    if not (native_pairs or stacking_block):
+        # Otherwise Phenix discovers extra nucleic-acid pairs/stacks even when
+        # only explicit edits were requested. Keep the protein policy intact.
+        chunks.append("        enabled = False")
+    if native_pairs:
+        chunks.append(f"        hbond_distance_cutoff = {NATIVE_HBOND_CUTOFF:g}")
+        chunks.extend(native_pairs)
     if stacking_block:
         chunks.append(stacking_block)
 
@@ -521,4 +534,6 @@ def write_phil(
         "}",
     ])
 
-    path.write_text("\n".join(chunks) + "\n")
+    if source_pdb_sha256 is not None:
+        chunks.insert(0, f"# Native pair selection used coordinate PDB SHA-256 {source_pdb_sha256}")
+    path.write_text("\n".join(chunks) + "\n", encoding="utf-8")
