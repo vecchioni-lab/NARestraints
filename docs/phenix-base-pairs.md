@@ -154,6 +154,12 @@ Both physical PSU carbonyl oxygens belong to its base plane. This geometry
 check uses a computational box for the cell-free NMR coordinates.
 [Pseudouridine measurements and workbook scope](release-v1.1.5.md).
 
-The tests cover the bundled component definitions in the indicated Phenix
-build. Custom dictionaries, external sigma overrides, symmetry-dependent
-pairing and diffraction-based model quality require their own observations.
+A separate Cedar control used the installed default on a scaffold carrying
+six modified residues. Its original component and link dictionaries, stack
+selections and reflection flags accompanied the generated PHIL through one
+complete Phenix refinement cycle. The starting and final geometry reports
+accounted for all 19 declared pairs. Ten used native targets and nine used
+explicit recipes. All 38 backbone links and 23 monitored stereocentres
+survived. The diffraction observations belonged to the unmodified host.
+The control tests mixed-policy refinement and chemical identity. Local geometry
+and experimental support for a modified structure still need their own review.

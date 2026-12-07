@@ -21,4 +21,7 @@ The pair and plane controls were checked against Phenix 2.2.1-6174 using
 1BNA DNA, 2J02 RNA and uridine/pseudouridine in 6I1V. The workbook reader
 also distinguishes real substituent atom labels from descriptive names such
 as “5-methylcytidine (RNA)”. The v1.1.5 workbook is included byte for byte.
+A six-substitution scaffold completed one checked Cedar/Phenix refinement
+cycle with both native and explicit contacts active and its original
+work/free assignments preserved.
 [Methods, numerical targets, plane-force checks and scope](https://github.com/vecchioni-lab/NARestraints/blob/v1.2.0/docs/phenix-base-pairs.md).
