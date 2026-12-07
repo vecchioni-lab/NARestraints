@@ -18,8 +18,16 @@ def main() -> None:
         "-o", "--output", default=None,
         help="Output .phil filename (default: <PDB stem>.phil)",
     )
+    parser.add_argument(
+        "--pair-mode", choices=("edits", "native"), default="edits",
+        help="Use explicit recipes (default), or native Phenix hydrogen bonds and "
+             "angles for supported Watson–Crick pairs.",
+    )
     parser.add_argument("--no-parallels", action="store_true")
-    parser.add_argument("--no-planes", action="store_true")
+    parser.add_argument(
+        "--planes", action=argparse.BooleanOptionalAction, default=None,
+        help="Restrain both bases to one plane (default on for edits, off for native pairs).",
+    )
     parser.add_argument("--no-stacking", action="store_true")
 
     args = parser.parse_args()
@@ -36,7 +44,8 @@ def main() -> None:
         stretches,
         output,
         parallels=not args.no_parallels,
-        planes=not args.no_planes,
+        planes=args.planes,
+        pair_mode=args.pair_mode,
         include_stacking=not args.no_stacking,
     )
 

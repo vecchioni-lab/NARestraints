@@ -1,5 +1,6 @@
 include README.md README_PORT.md CHANGELOG.md
 include examples/D3X3.pdb examples/9L5Z.pdb examples/DT.pdb examples/Std_padd.txt
+include examples/1BNA.pdb tests/data/2j02-rna-pairs.pdb
 recursive-include docs *.md
 include docs/workbook-audit-*.json
 recursive-include scripts *.py *.sh

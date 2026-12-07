@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Document how a Phenix base-pair distance edit affects neighbouring steric
+  contacts and how to investigate an unusually short hydrogen bond.
+- Add `--pair-mode native` for declared Watson–Crick DNA and RNA pairs.
+  Phenix supplies atom-specific hydrogen bonds, both adjoining angles and
+  an optional pair plane. The coordinate-bound generator keeps reviewed
+  explicit recipes for modified or noncanonical pairs and for whole pairs
+  outside the native contact cutoff. Existing callers default to edits.
+- Fix unintended automatic nucleic-acid restraints when the requested
+  output contains only edits. The stacking generator skips water,
+  recognized protein residues and isolated ions in a nucleotide chain.
+  Relative base-plane, joint-plane and stacking controls are independent.
+- Include adenine N6 in explicit A:G pair planes and align D:T guessing
+  with the written thymine plane. Require three distinct mapped atoms per
+  relative plane. The guesser labels the existing A:G contact pattern as
+  Saenger VIII. Python callers keep the historical `AG_IX` key.
+
 ## 1.1.5 — 2026-11-27
 
 - Use O2 opposite adenine N6 when building and scoring a canonical pair with

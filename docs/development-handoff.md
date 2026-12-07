@@ -1,12 +1,12 @@
 # NARestraints development handoff
 
-Current checkpoint, 27 November 2026. The [v1.1.5 pair review](release-v1.1.5.md)
-corrects the adenine-facing oxygen for four pseudouridines. In measured duplexes
-O2 faces adenine N6. Version 1.1.4 established their C1′–C5 attachment and
-base-plane membership. A successful atom selection in that release did not
-verify which face meets the paired base. The next NASolve check is to measure
-the same contacts after building a linked, modified scaffold. The September
-handoff and port README are [archived with checksums](history/README.md).
+The native base-pair route and the pseudouridine pairing correction have been
+tested together in this local integration candidate. Eligible canonical A:U/T
+and G:C pairs use the Phenix secondary-structure definitions on request.
+Modified pairs keep the workbook edge, including O2 opposite adenine N6
+in a canonical pseudouridine pair. See the [native pair guide](phenix-base-pairs.md)
+and the [pseudouridine measurements](release-v1.1.5.md). The earlier handoff
+is [archived with checksums](history/README.md).
 
 **November workbook correction.** PSU, P2U, B8H and UY1 attach through
 C1′–C5. The current wwPDB and Phenix 2.2.1-6174 component graphs agree
@@ -91,6 +91,28 @@ source caching must not grow the curated exception registry. The successful
 prepared-bundle diagnostic does not yet satisfy that target.
 
 ## Open NARestraints work
+
+- [x] **Native hydrogen bonds, adjoining angles and planes.** The opt-in
+  `--pair-mode native` routes eligible canonical DNA/RNA pairs to Phenix,
+  keeps supported modified and open pairs on explicit recipes, and records
+  the coordinate checksum. Published 1BNA and 2J02 controls read back the
+  active terms in Phenix 2.2.1-6174. A matched crystal refinement reproduces
+  the same coordinates with numerical target-matched edits, while the native
+  output correctly identifies the hydrogen bonds. The Python API and existing
+  commands retain their explicit-pair default. See the [methods, options and
+  reproduction command](phenix-base-pairs.md).
+- [ ] **NASolve adoption.** Cedar owns an explicit opt-in in its revisioned
+  PostMR/AutoRefine input and repeat-run checks. Preserve the original
+  checkpoint’s effective restraints, component dictionaries, pair/stack
+  identities and working/free observations when choosing an alternative.
+- [ ] **I:C workbook/recipe mismatch.** The old AT template asks for
+  pyrimidine O4 whereas DC supplies N4. The template fails on DI:DC in
+  both residue orders. Qualify a named recipe against independently justified
+  donor/acceptor, angle and plane geometry before enabling this family.
+- [x] The A:G contact pattern is Saenger VIII in published 2J02.
+  Existing callers keep the historical key `AG_IX`. Explicit A:G now
+  includes adenine N6 in its plane, and D:T guessing uses the writer’s
+  thymine plane. The evidence and workbook scope are in the methods above.
 
 - [x] **Legacy workbook mappings:** reviewed DF's canonical O2 mapping (`S2` in the
   legacy workbook versus reviewed A1AAZ/DF atom `S1`) and trimmed canonical C5 spaces,

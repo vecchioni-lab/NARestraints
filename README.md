@@ -87,12 +87,16 @@ the mapped roles within a recipe are ordered.
 | B:S | `GC` | B / S |
 | Z:P | `GC` | P / Z |
 | K:X | `GC` | X / K |
-| I:C | `AT` | I / C |
-| A:G | `AG_IX` | A / G |
+| I:C | historical `AT` assignment | unresolved for DI with DC |
+| A:G | `AG_IX` (historical key for Saenger VIII) | A / G |
 | G:T | `GU_XXVIII` | G / T |
 
-`AG_IX` and `GU_XXVIII` currently provide distance restraints without angle
-arrays; the guesser requires `--non-canonical` to consider them. Among recognized
+The A:G recipe pairs A N6 with G O6 and A N1 with G N1. Those contacts
+identify Saenger VIII. Class IX uses A N7 in the second contact.
+The Python key `AG_IX` remains available to existing callers.
+Both noncanonical recipes provide distance restraints. Their adjoining angle
+targets remain unassigned. The guesser requires `--non-canonical` to
+consider them. Among recognized
 residue categories, a pair with no registered recipe produces a warning and
 skips pair-specific restraints. Missing mappings or unsupported categories can
 still stop generation; the `Other` extension is planned work. The explicit table
@@ -108,6 +112,32 @@ pair guesser which mapped atom to use for the second contact and its angle.
 PSU, P2U, B8H and UY1 declare O2. N1, O2 and O4 keep their chemical names
 and their usual membership in base planes. The evidence for each compound
 is described in the [pairing review](docs/release-v1.1.5.md).
+
+### How Phenix handles a hydrogen-bond distance
+
+For reviewed Watson–Crick pairs use the development command below. It asks Phenix
+to build native hydrogen bonds and an angle on each side of every contact.
+The input pair file specifies the partners.
+
+```bash
+narestraints input.pdb pairs.txt --pair-mode native -o pairs.eff
+```
+
+Eligible A:T, A:U and G:C pairs use Phenix’s atom-specific targets. A:T N6···O4
+has a target of 3.00 Å with a width of 0.11 Å in Phenix 2.2.1-6174. Modified
+and noncanonical pairs with reviewed workbook recipes keep their explicit edits.
+If even one canonical contact reaches the native distance cutoff, the entire
+pair uses its explicit recipe. The output identifies the reason and records the
+checksum of the coordinate PDB used to make the decision. Regenerate the file
+when the input coordinates or identities change.
+
+The default `--pair-mode edits` retains the existing pair recipes, including
+the 2.80 ± 0.20 Å A:T target. Both representations use Phenix’s bond machinery
+and exclude some neighbouring steric contacts. With identical numerical
+targets and angles, the native and explicit forms produced identical forces
+and refined coordinates in a matched control. Phenix identifies the native
+contacts as hydrogen bonds in the output coordinate mmCIF.
+[Targets, plane switches, controls and limits](docs/phenix-base-pairs.md).
 
 ### Explicit sugar attachment in version 1.1.4
 
