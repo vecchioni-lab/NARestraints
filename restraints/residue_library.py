@@ -35,8 +35,15 @@ def base_atom_items(record):
     """Yield workbook roles belonging to the base, including mapped substituents."""
     backbone = record.get("Backbone attachment atom")
     for role, atom in record.items():
-        if role not in _BASE_METADATA and atom is not None and atom != backbone:
-            yield role, atom
+        if role in _BASE_METADATA or atom is None or atom == backbone:
+            continue
+        # These two workbook columns also contain names of modified nucleosides.
+        # Only a single PDB atom label can identify a substituent in the model.
+        if role in ("C5-mod", "C7-mod") and (
+            not isinstance(atom, str) or len(atom) > 4 or atom.split() != [atom]
+        ):
+            continue
+        yield role, atom
 
 
 def load_residue_records(workbook_path=None):

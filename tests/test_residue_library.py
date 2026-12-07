@@ -3,12 +3,25 @@ from importlib.resources import as_file, files
 import openpyxl
 import pytest
 
-from restraints.residue_library import load_residue_records, find_residue
+from restraints.residue_library import base_atom_items, load_residue_records, find_residue
 
 
 def test_load_residue_records():
     records = load_residue_records()
     assert len(records) > 600
+
+
+def test_substituent_columns_distinguish_atom_names_from_descriptions():
+    records = load_residue_records()
+    cytidine, = find_residue(records, "5MC")
+    assert cytidine["C5-mod"] == "5-methylcytidine (RNA)"
+    assert "C5-mod" not in dict(base_atom_items(cytidine))
+    for code, role, atom in [
+        ("IMC", "C5-mod", "C5M"), ("JSP", "C5-mod", "C7"),
+        ("FOX", "C5-mod", "N7"), ("CGY", "C5-mod", "N5"),
+    ]:
+        row, = find_residue(records, code)
+        assert dict(base_atom_items(row))[role] == atom
 
 
 def test_find_duplicate_residue():

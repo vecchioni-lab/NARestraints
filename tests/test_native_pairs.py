@@ -1,11 +1,14 @@
 """Exercise pair dispatch through the public PDB and range-file builder."""
 from hashlib import sha256
 from pathlib import Path
+import sys
 
 import pytest
 
 from restraints.base_pairs import read_base_pair_file
+from restraints import builder
 from restraints.builder import build_phil_from_pdb
+from restraints.cli import main
 from restraints.guesser import _template
 from restraints.phenix import AT_PARALLEL_A, AT_PARALLEL_T
 
@@ -33,6 +36,49 @@ def b20(line):
     return line[21:26] == "B  20"
 
 
+def test_builder_and_command_default_to_native_with_an_edits_opt_out(tmp_path, monkeypatch):
+    default = make_output(tmp_path)
+    native = make_output(tmp_path, pair_mode="native")
+    edits = make_output(tmp_path, pair_mode="edits")
+    assert default == native
+    assert "saenger_class = 20" in native and "    bond {" not in native
+    assert "base_pair {" not in edits and edits.count("    bond {") == 2
+
+    output = tmp_path / "cli.eff"
+    args = ["narestraints", str(tmp_path / "input.pdb"), str(tmp_path / "pairs.txt"),
+            "-o", str(output)]
+    for option, expected in [([], native), (["--pair-mode", "edits"], edits)]:
+        monkeypatch.setattr(sys, "argv", args + option)
+        main()
+        assert output.read_text() == expected
+
+
+@pytest.mark.parametrize("hook", ["mapping", "writer"])
+def test_caller_supplied_pair_chemistry_takes_precedence(tmp_path, monkeypatch, hook):
+    if hook == "mapping":
+        original = builder.load_residue_records
+
+        def mapped():
+            return [dict(row, **{"A:T acceptor role": "O2"})
+                    if row["Ligand code"] == "DT" else row for row in original()]
+
+        monkeypatch.setattr(builder, "load_residue_records", mapped)
+    else:
+        original = builder.generate_pair_restraints
+
+        def written(*args, **kwargs):
+            return original(*args, **kwargs).replace("distance_ideal = 2.8", "distance_ideal = 2.95")
+
+        monkeypatch.setattr(builder, "generate_pair_restraints", written)
+    expected = make_output(tmp_path, pair_mode="edits", include_stacking=False)
+    if hook == "mapping":
+        assert ("atom_selection_1 = chain B and resid 20 and name O2\n"
+                "      atom_selection_2 = chain A and resid 5 and name N6") in expected
+    else:
+        assert "distance_ideal = 2.95" in expected
+    assert make_output(tmp_path, include_stacking=False) == expected
+
+
 def test_canonical_native_pairs_in_both_orders_once(tmp_path):
     text = make_output(tmp_path, "B 20\nA 5\n\nA 5\nB 20\n\nA 1\nB 24",
                        pair_mode="native", include_stacking=False)
@@ -54,7 +100,7 @@ def test_plane_controls_operate_independently_of_stacking(tmp_path):
 
 
 def test_explicit_recipes_retain_legacy_targets_and_plane_defaults(tmp_path):
-    text = make_output(tmp_path, include_stacking=False)
+    text = make_output(tmp_path, pair_mode="edits", include_stacking=False)
     assert "base_pair {" not in text and text.count("    bond {") == 2
     assert text.count("distance_ideal = 2.8") == 2 and text.count("    angle {") == 2
     assert text.count("    planarity {") == text.count("    parallelity {") == 1
@@ -157,7 +203,7 @@ def test_native_keeps_workbook_sulfur_recipe(tmp_path):
             if line[12:16].strip() == "O2":
                 line = line[:12] + " S1 " + line[16:76] + " S" + line[78:]
         lines.append(line)
-    explicit = make_output(tmp_path, lines=lines, include_stacking=False)
+    explicit = make_output(tmp_path, lines=lines, pair_mode="edits", include_stacking=False)
     native = make_output(tmp_path, lines=lines, pair_mode="native", include_stacking=False)
     assert "base_pair {" not in native and "DF" in native
     assert "name S1" in explicit
@@ -191,9 +237,10 @@ def test_relative_planes_require_three_distinct_atoms_per_base(tmp_path):
     lines = [line for line in atoms()
              if not b20(line) or line[12:16].strip() in {"N3", "O4"}]
     with pytest.raises(ValueError, match=r"B:20.*three distinct"):
-        make_output(tmp_path, lines=lines, planes=False, include_stacking=False)
+        make_output(tmp_path, lines=lines, pair_mode="edits", planes=False, include_stacking=False)
     # A single joint plane can still include both atoms alongside a complete
     # adenine. The two donor–acceptor distance edits remain meaningful.
-    text = make_output(tmp_path, lines=lines, parallels=False, planes=True, include_stacking=False)
+    text = make_output(tmp_path, lines=lines, pair_mode="edits",
+                       parallels=False, planes=True, include_stacking=False)
     assert "    planarity {" in text and "    parallelity {" not in text
     assert text.count("    bond {") == 2

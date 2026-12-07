@@ -16,6 +16,9 @@ from .stacking import StackingResidue, generate_chain_stacking_restraints
 
 
 _PAIR_CATEGORIES = {"A", "T", "G", "C", "D", "B", "S", "Z", "P", "K", "X", "I"}
+DEFAULT_PAIR_MODE = "native"
+_LIBRARY_RECORD_LOADER = load_residue_records
+_LIBRARY_PAIR_WRITER = generate_pair_restraints
 
 
 def _record_score(record: dict, residue) -> int:
@@ -116,9 +119,9 @@ def build_phil_from_pdb(
     parallels: bool = True,
     planes: bool | None = None,
     include_stacking: bool = True,
-    pair_mode: str = "edits",
+    pair_mode: str = DEFAULT_PAIR_MODE,
 ) -> None:
-    """Write explicit recipes or use native Phenix for eligible canonical pairs.
+    """Use native Phenix for eligible pairs, or select explicit recipes with pair_mode="edits".
 
     With planes unspecified, explicit recipes retain their joint plane, while
     native pairs use Phenix's relative-plane restraint. An explicit planes
@@ -127,6 +130,12 @@ def build_phil_from_pdb(
     if pair_mode not in ("edits", "native"):
         raise ValueError("pair_mode must be 'edits' or 'native'.")
     use_native = pair_mode == "native"
+    # Existing integrations replace these hooks to supply their own atom roles
+    # or force targets. A Phenix selection would bypass both of them.
+    if use_native and (load_residue_records is not _LIBRARY_RECORD_LOADER
+                       or generate_pair_restraints is not _LIBRARY_PAIR_WRITER):
+        print("Using explicit restraints from the caller's atom mappings or pair writer.")
+        use_native = False
     parser = PDBParser(QUIET=True)
     source_digest = None
     if use_native:

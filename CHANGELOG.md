@@ -2,13 +2,20 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-07
+
 - Document how a Phenix base-pair distance edit affects neighbouring steric
   contacts and how to investigate an unusually short hydrogen bond.
-- Add `--pair-mode native` for declared Watson–Crick DNA and RNA pairs.
+- Use `--pair-mode native` by default for declared Watson–Crick DNA and RNA pairs.
   Phenix supplies atom-specific hydrogen bonds, both adjoining angles and
   an optional pair plane. The coordinate-bound generator keeps reviewed
   explicit recipes for modified or noncanonical pairs and for whole pairs
-  outside the native contact cutoff. Existing callers default to edits.
+  outside the native contact cutoff. Select `--pair-mode edits` or Python
+  `pair_mode="edits"` for the explicit recipes. Callers supplying a custom
+  residue loader or pair writer keep their explicit chemical choices.
+- Distinguish substituent atom labels from descriptions in the workbook's
+  optional C5/C7 modification columns. The coordinate validator accepts 5MC
+  and still checks named substituent atoms.
 - Fix unintended automatic nucleic-acid restraints when the requested
   output contains only edits. The stacking generator skips water,
   recognized protein residues and isolated ions in a nucleotide chain.

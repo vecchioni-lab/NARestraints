@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 
 from .base_pairs import read_base_pair_file
-from .builder import build_phil_from_pdb
+from .builder import DEFAULT_PAIR_MODE, build_phil_from_pdb
 from .validator import validate_and_fix_pdb
 
 
@@ -19,9 +19,9 @@ def main() -> None:
         help="Output .phil filename (default: <PDB stem>.phil)",
     )
     parser.add_argument(
-        "--pair-mode", choices=("edits", "native"), default="edits",
-        help="Use explicit recipes (default), or native Phenix hydrogen bonds and "
-             "angles for supported Watson–Crick pairs.",
+        "--pair-mode", choices=("native", "edits"), default=DEFAULT_PAIR_MODE,
+        help="Use Phenix hydrogen bonds and angles for eligible Watson–Crick pairs "
+             "(default). Choose edits to use explicit pair recipes throughout.",
     )
     parser.add_argument("--no-parallels", action="store_true")
     parser.add_argument(

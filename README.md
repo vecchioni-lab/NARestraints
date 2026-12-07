@@ -1,7 +1,8 @@
 # NARestraints
 
-Version 1.1.5 uses the measured adenine-facing oxygen in four C-linked
-pseudouridines. [Release notes](docs/release-v1.1.5.md).
+Version 1.2.0 asks Phenix to build native hydrogen bonds for eligible
+Watson–Crick pairs by default. Use `--pair-mode edits` to select the explicit
+pair recipes. [Release notes](docs/release-v1.2.0.md).
 
 For maintainers, document substantial features for human readers with purpose,
 inputs/outputs, method, tools, evidence and limitations, including a methods
@@ -24,24 +25,24 @@ GitHub serves the tested source archive for its latest release. Its bytes match
 that release's numbered source archive. For a repeatable analysis, record the
 installed version and use its numbered release.
 
-## Install version 1.1.5
+## Install version 1.2.0
 
 Use a dedicated Python environment (Python 3.10 or later):
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "git+https://github.com/vecchioni-lab/NARestraints.git@v1.1.5"
+.venv/bin/python -m pip install "git+https://github.com/vecchioni-lab/NARestraints.git@v1.2.0"
 ```
 
 To install the tested wheel directly into an existing environment, run
 
 ```bash
-python -m pip install "https://github.com/vecchioni-lab/NARestraints/releases/download/v1.1.5/narestraints-1.1.5-py3-none-any.whl"
+python -m pip install "https://github.com/vecchioni-lab/NARestraints/releases/download/v1.2.0/narestraints-1.2.0-py3-none-any.whl"
 ```
 
 The wheel includes the `restraints` package and its ligand workbook. GitHub
 also hosts the source archive and SHA-256 checksums. Phenix and Coot are
-separate applications. [Release downloads](https://github.com/vecchioni-lab/NARestraints/releases/tag/v1.1.5).
+separate applications. [Release downloads](https://github.com/vecchioni-lab/NARestraints/releases/tag/v1.2.0).
 
 For development, use `python -m pip install -e '.[test]'` from the checkout.
 When NASolve uses an editable NARestraints checkout, install it with NASolve's
@@ -115,12 +116,12 @@ is described in the [pairing review](docs/release-v1.1.5.md).
 
 ### How Phenix handles a hydrogen-bond distance
 
-For reviewed Watson–Crick pairs use the development command below. It asks Phenix
-to build native hydrogen bonds and an angle on each side of every contact.
-The input pair file specifies the partners.
+The input pair file specifies the partners. For eligible Watson–Crick pairs
+the default command asks Phenix to build each native hydrogen bond and its two
+adjoining angles.
 
 ```bash
-narestraints input.pdb pairs.txt --pair-mode native -o pairs.eff
+narestraints input.pdb pairs.txt -o pairs.eff
 ```
 
 Eligible A:T, A:U and G:C pairs use Phenix’s atom-specific targets. A:T N6···O4
@@ -131,7 +132,7 @@ pair uses its explicit recipe. The output identifies the reason and records the
 checksum of the coordinate PDB used to make the decision. Regenerate the file
 when the input coordinates or identities change.
 
-The default `--pair-mode edits` retains the existing pair recipes, including
+The opt-out `--pair-mode edits` applies the explicit pair recipes, including
 the 2.80 ± 0.20 Å A:T target. Both representations use Phenix’s bond machinery
 and exclude some neighbouring steric contacts. With identical numerical
 targets and angles, the native and explicit forms produced identical forces
@@ -181,6 +182,6 @@ and checks all three console tools and the bundled workbook. It is the Linux
 release/CI harness; normal package use is not restricted to Linux.
 
 The release workflow tests Python 3.10, 3.12, and 3.14. A push changing
-`pyproject.toml` on `main` can publish **v1.1.5** only after those tests
+`pyproject.toml` on `main` can publish **v1.2.0** only after those tests
 pass; a manual dispatch on `main` can retry that same gated release. Existing tags and
 releases are not overwritten. See the Actions result for execution status.

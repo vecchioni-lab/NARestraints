@@ -1,7 +1,7 @@
 # Hydrogen bonds, pair planes and stacks in Phenix
 
 A pair range identifies two residues in the written PDB. For an eligible
-Watson–Crick pair, `narestraints model.pdb pairs.txt --pair-mode native -o pairs.eff`
+Watson–Crick pair, `narestraints model.pdb pairs.txt -o pairs.eff`
 asks Phenix to create its secondary-structure restraints. Supply the same
 coordinate model and the generated PHIL to refinement. The output coordinate
 mmCIF describes these interactions as `hydrog`. Phenix can describe a
@@ -39,6 +39,12 @@ SHA-256 comment identifies the PDB that was used for the selection. Regenerate
 the PHIL for a different starting model and inspect the restraints in its
 Phenix geometry report.
 
+The Python builder uses the same default as the command. To generate all
+reviewed pairs as explicit edits, pass `pair_mode="edits"` in Python or
+`--pair-mode edits` on the command line. Existing integrations that replace
+the builder's residue loader or pair writer supply their own chemical
+instructions. Those calls continue through the supplied explicit recipes.
+
 ## Distances and adjoining angles
 
 These are the active native ideals and sigmas in Phenix 2.2.1-6174 with its
@@ -55,8 +61,8 @@ acceptor, between its bonded ring carbon and the atom on the partner base.
 
 The explicit canonical recipes use 2.80 ± 0.20 Å for these distances. The old
 A:T recipe supplies two adenine-side angles. The old G:C recipe supplies six
-angles, with A:T values at the N1 and N3 centres. Existing Python callers and
-the default `--pair-mode edits` keep those numerical recipes. D:T has its own
+angles, with A:T values at the N1 and N3 centres. The `edits` option
+keeps those numerical recipes. D:T has its own
 three distances and four angles. B:S, P:Z and X:K use six-angle explicit
 recipes with their own atom mappings. A:G and G:T have two distances each and
 no reviewed angle set. The historic I:C assignment fails with the shipped DI

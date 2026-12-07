@@ -98,7 +98,7 @@ def test_generated_phil_in_phenix(tmp_path):
         build_phil_from_pdb(model, read_base_pair_file(pairs), request, **kwargs)
         return read(model, request)
 
-    obs = run(pair_mode="native")
+    obs = run()
     distances = {tuple(atoms): (ideal, sigma) for atoms, ideal, sigma in obs["hbonds"]}
     assert len(obs["hbonds"]) == len(distances) == 5
     assert distances == {
@@ -127,7 +127,7 @@ def test_generated_phil_in_phenix(tmp_path):
     assert joint_only["joint_planes"] == 2
     assert not joint_only["stacks"] and not joint_only["planes"]
 
-    explicit = run(include_stacking=False)
+    explicit = run(pair_mode="edits", include_stacking=False)
     assert explicit["ss_enabled"] and not explicit["na_enabled"]
     assert (explicit["explicit_bonds"], explicit["explicit_angles"]) == (5, 8)
     assert not any(explicit[k] for k in ("hbonds", "angles", "stacks", "planes", "joint_planes"))
@@ -143,7 +143,7 @@ def test_rna_mixed_native_and_explicit_in_phenix(tmp_path):
     pairs.write_text("A 237\nA 124\n\nA 1528\nA 1507\n\nA 783\nA 799\n")
     request = tmp_path / "rna.eff"
     build_phil_from_pdb(model, read_base_pair_file(pairs), request,
-                        pair_mode="native", planes=False, include_stacking=False)
+                        planes=False, include_stacking=False)
     observed = read(model.resolve(), request)
     counts = [len(observed[k]) for k in ("hbonds", "angles", "planes", "stacks")]
     assert counts == [5, 10, 2, 0]
@@ -203,7 +203,7 @@ def test_native_uridine_and_workbook_pseudouridine_in_one_model(tmp_path):
     pairs = tmp_path / "mixed.txt"
     pairs.write_text("A 5\nB 14\n\nB 16\nA 3\n")
     request = tmp_path / "mixed.eff"
-    build_phil_from_pdb(model, read_base_pair_file(pairs), request, pair_mode="native",
+    build_phil_from_pdb(model, read_base_pair_file(pairs), request,
                         planes=False, include_stacking=False)
     obs = read(model, request)
     assert {tuple(atoms) for atoms, _, _ in obs["hbonds"]} == {

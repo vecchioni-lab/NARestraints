@@ -69,24 +69,24 @@ jobs:
         with:
           name: narestraints-dist
           path: dist
-      - name: Publish tested v1.1.5 artifacts without replacing a release
+      - name: Publish tested v1.2.0 artifacts without replacing a release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          grep -qx 'version = "1.1.5"' pyproject.toml
+          grep -qx 'version = "1.2.0"' pyproject.toml
           (cd dist && sha256sum -c SHA256SUMS)
-          if gh release view v1.1.5 >/dev/null 2>&1; then
-            echo 'v1.1.5 already exists; refusing to overwrite it.'
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            echo 'v1.2.0 already exists; refusing to overwrite it.'
             exit 1
           fi
-          if gh api "repos/$GH_REPO/git/ref/tags/v1.1.5" >/dev/null 2>&1; then
-            echo 'v1.1.5 tag already exists; refusing to retarget it.'
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.2.0" >/dev/null 2>&1; then
+            echo 'v1.2.0 tag already exists; refusing to retarget it.'
             exit 1
           fi
-          gh release create v1.1.5 dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
-            --target "$GITHUB_SHA" --title 'NARestraints v1.1.5 — canonical pseudouridine pairing to adenine' \
-            --notes-file docs/release-v1.1.5.md --draft
-          gh release edit v1.1.5 --draft=false --latest
+          gh release create v1.2.0 dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
+            --target "$GITHUB_SHA" --title 'NARestraints v1.2.0 — native Phenix hydrogen bonds by default' \
+            --notes-file docs/release-v1.2.0.md --draft
+          gh release edit v1.2.0 --draft=false --latest

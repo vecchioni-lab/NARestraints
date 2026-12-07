@@ -2,7 +2,7 @@
 
 The native base-pair change builds on the pseudouridine pairing correction.
 Eligible canonical A:U/T and G:C pairs use the Phenix secondary-structure
-definitions on request.
+definitions by default in version 1.2.0.
 Modified pairs keep the workbook edge, including O2 opposite adenine N6
 in a canonical pseudouridine pair. See the [native pair guide](phenix-base-pairs.md)
 and the [pseudouridine measurements](release-v1.1.5.md). The earlier handoff
@@ -92,14 +92,15 @@ prepared-bundle diagnostic does not yet satisfy that target.
 
 ## Open NARestraints work
 
-- [x] **Native hydrogen bonds, adjoining angles and planes.** The opt-in
+- [x] **Native hydrogen bonds, adjoining angles and planes.** The default
   `--pair-mode native` routes eligible canonical DNA/RNA pairs to Phenix,
   keeps supported modified and open pairs on explicit recipes, and records
   the coordinate checksum. Published 1BNA and 2J02 controls read back the
   active terms in Phenix 2.2.1-6174. A matched crystal refinement reproduces
   the same coordinates with numerical target-matched edits, while the native
-  output correctly identifies the hydrogen bonds. The Python API and existing
-  commands retain their explicit-pair default. See the [methods, options and
+  output correctly identifies the hydrogen bonds. Select `--pair-mode edits`
+  for the earlier numerical targets. Calls with custom residue mappings or
+  pair writers retain their explicit chemistry. See the [methods, options and
   reproduction command](phenix-base-pairs.md).
 - [ ] **NASolve adoption.** Cedar owns an explicit opt-in in its revisioned
   PostMR/AutoRefine input and repeat-run checks. Preserve the original
